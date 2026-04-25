@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Misión: Cuerpo Humano en Peligro</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #222; font-family: 'Arial', sans-serif; }
+        #game-container { position: relative; width: 100vw; height: 100vh; background: linear-gradient(#4a90e2, #141e30); border-bottom: 20px solid #5d4037; }
+        
+        /* Personajes */
+        .character { position: absolute; width: 50px; height: 50px; border-radius: 5px; transition: transform 0.1s; }
+        #mario { background: #e74c3c; bottom: 20px; left: 100px; z-index: 10; border: 3px solid #fff; }
+        #skeleton { background: #ecf0f1; bottom: 20px; left: 0; border: 2px solid #95a5a6; display: flex; justify-content: center; align-items: center; font-size: 30px; }
+        
+        /* Bloques de Pregunta */
+        .question-block { position: absolute; width: 50px; height: 50px; background: #f1c40f; border: 4px solid #f39c12; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 24px; box-shadow: 0 4px 0 #d35400; cursor: pointer; }
+
+        /* Interfaz de Pregunta */
+        #quiz-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; flex-direction: column; justify-content: center; align-items: center; color: white; z-index: 100; text-align: center; }
+        .btn-ans { margin: 10px; padding: 15px 30px; font-size: 18px; cursor: pointer; background: #3498db; border: none; color: white; border-radius: 5px; width: 300px; }
+        .btn-ans:hover { background: #2980b9; }
+
+        #stats { position: fixed; top: 10px; left: 10px; color: white; font-size: 20px; z-index: 50; }
+    </style>
+</head>
+<body>
+
+    <div id="stats">
+        Esqueleto Speed: <span id="speed-val">1</span> | Mario, ¡escapa!
+    </div>
+
+    <div id="game-container">
+        <div id="mario" class="character"></div>
+        <div id="skeleton" class="character">💀</div>
+
+        <div class="question-block" style="left: 300px; bottom: 150px;" onclick="showQuestion()">?</div>
+        <div class="question-block" style="left: 600px; bottom: 200px;" onclick="showQuestion()">?</div>
+        <div class="question-block" style="left: 900px; bottom: 150px;" onclick="showQuestion()">?</div>
+    </div>
+
+    <div id="quiz-overlay">
+        <h2 id="question-text">¿Pregunta?</h2>
+        <div id="options"></div>
+    </div>
+
+    <script>
+        const mario = document.getElementById('mario');
+        const skeleton = document.getElementById('skeleton');
+        const speedDisplay = document.getElementById('speed-val');
+        const overlay = document.getElementById('quiz-overlay');
+
+        let marioPos = 100;
+        let skeletonPos = 0;
+        let skeletonSpeed = 1.2;
+        let isQuizOpen = false;
+
+        const questions = [
+            { q: "¿Cuál es el hueso más largo del cuerpo?", a: ["Fémur", "Cráneo", "Costilla"], correct: 0 },
+            { q: "¿Qué órgano bombea la sangre?", a: ["Pulmón", "Corazón", "Hígado"], correct: 1 },
+            { q: "¿Dónde ocurre la digestión principal?", a: ["Boca", "Intestino Delgado", "Riñón"], correct: 1 }
+        ];
+
+        // Controles de Mario
+        window.addEventListener('keydown', (e) => {
+            if (isQuizOpen) return;
+            if (e.key === "ArrowRight") marioPos += 20;
+            if (e.key === "ArrowLeft") marioPos -= 20;
+            mario.style.left = marioPos + "px";
+        });
+
+        // Movimiento del Esqueleto
+        function gameLoop() {
+            if (!isQuizOpen) {
+                if (skeletonPos < marioPos) {
+                    skeletonPos += skeletonSpeed;
+                }
+                skeleton.style.left = skeletonPos + "px";
+
+                // Colisión (Game Over)
+                if (Math.abs(skeletonPos - marioPos) < 30) {
+                    alert("¡El esqueleto te atrapó! El cuerpo humano ha caído.");
+                    location.reload();
+                }
+            }
+            requestAnimationFrame(gameLoop);
+        }
+
+        function showQuestion() {
+            isQuizOpen = true;
+            overlay.style.display = 'flex';
+            const randomQ = questions[Math.floor(Math.random() * questions.length)];
+            
+            document.getElementById('question-text').innerText = randomQ.q;
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+
+            randomQ.a.forEach((ans, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-ans';
+                btn.innerText = ans;
+                btn.onclick = () => checkAnswer(index === randomQ.correct);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(isCorrect) {
+            if (isCorrect) {
+                alert("¡Correcto! El esqueleto se confunde y se detiene.");
+                skeletonPos -= 50; // Retrocede un poco
+            } else {
+                alert("¡Incorrecto! El esqueleto se vuelve más rápido.");
+                skeletonSpeed += 0.8; // Aumenta velocidad
+                speedDisplay.innerText = skeletonSpeed.toFixed(1);
+            }
+            overlay.style.display = 'none';
+            isQuizOpen = false;
+        }
+
+        gameLoop();
+    </script>
+</body>
+</html>
+
